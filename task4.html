@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Music Player</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    background:#121212;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    color:white;
+}
+
+.player{
+    width:320px;
+    background:#1f1f1f;
+    padding:20px;
+    border-radius:10px;
+    text-align:center;
+}
+
+h3, p{
+    margin:8px 0;
+}
+
+.controls button{
+    font-size:20px;
+    padding:10px;
+    margin:5px;
+    cursor:pointer;
+    border:none;
+    border-radius:5px;
+}
+
+input[type=range]{
+    width:100%;
+    margin:5px 0;
+}
+
+.playlist{
+    margin-top:10px;
+    max-height:120px;
+    overflow-y:auto;
+    text-align:left;
+}
+
+.playlist div{
+    padding:6px;
+    cursor:pointer;
+}
+
+.playlist div:hover{
+    background:#333;
+}
+</style>
+</head>
+
+<body>
+
+<div class="player">
+    <h3 id="title">Song Title</h3>
+    <p id="artist">Artist</p>
+
+    <input type="range" id="progress" value="0">
+
+    <div class="controls">
+        <button onclick="prevSong()">⏮</button>
+        <button onclick="playPause()">▶ / ⏸</button>
+        <button onclick="nextSong()">⏭</button>
+    </div>
+
+    <p>Volume</p>
+    <input type="range" min="0" max="1" step="0.01" id="volume">
+
+    <div class="playlist" id="playlist"></div>
+</div>
+
+<audio id="audio"></audio>
+
+<script>
+const songs = [
+    { title:"Song One", artist:"Artist A", src:"songs/song1.mp3" },
+    { title:"Song Two", artist:"Artist B", src:"songs/song2.mp3" }
+];
+
+let currentIndex = 0;
+
+const audio = document.getElementById("audio");
+const title = document.getElementById("title");
+const artist = document.getElementById("artist");
+const progress = document.getElementById("progress");
+const volume = document.getElementById("volume");
+const playlist = document.getElementById("playlist");
+
+function loadSong(index){
+    audio.src = songs[index].src;
+    title.innerText = songs[index].title;
+    artist.innerText = songs[index].artist;
+}
+
+loadSong(currentIndex);
+
+// Play / Pause
+function playPause(){
+    if(audio.paused){
+        audio.play();
+    }else{
+        audio.pause();
+    }
+}
+
+// Next song
+function nextSong(){
+    currentIndex = (currentIndex + 1) % songs.length;
+    loadSong(currentIndex);
+    audio.play();
+}
+
+// Previous song
+function prevSong(){
+    currentIndex = (currentIndex - 1 + songs.length) % songs.length;
+    loadSong(currentIndex);
+    audio.play();
+}
+
+// Progress update
+audio.addEventListener("timeupdate",()=>{
+    progress.value = (audio.currentTime / audio.duration) * 100;
+});
+
+// Seek song
+progress.addEventListener("input",()=>{
+    audio.currentTime = (progress.value / 100) * audio.duration;
+});
+
+// Volume
+volume.addEventListener("input",()=>{
+    audio.volume = volume.value;
+});
+
+// Autoplay next
+audio.addEventListener("ended", nextSong);
+
+// Playlist
+songs.forEach((song,index)=>{
+    const div = document.createElement("div");
+    div.innerText = song.title;
+    div.onclick = ()=>{
+        currentIndex = index;
+        loadSong(index);
+        audio.play();
+    };
+    playlist.appendChild(div);
+});
+</script>
+
+</body>
+</html>
